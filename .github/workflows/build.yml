@@ -1,12 +1,11 @@
 name: Build on Ubuntu x86_64
 
 on:
-  release:
-    types:
-      - created
   push:
     tags:
-      - '*'
+      - 'v*'  # 匹配v开头的tag
+permissions:
+  contents: write   # 关键：允许创建/更新 Release
 
 jobs:
   build:
@@ -16,12 +15,10 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
-      - name: Set up CMake
-        uses: lukka/get-cmake@v2 # 更新版本为 v2
-
       - name: Install dependencies
-        run: sudo apt-get update && sudo apt-get install -y build-essential
-
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake
       - name: Configure CMake
         run: cmake -S . -B build -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_CL_64=ON \
@@ -59,9 +56,16 @@ jobs:
 
       - name: Install project
         run: cmake --install build --prefix ./build/install --config Release
+      
+      - name: generate tgz package
+        working-directory: ${{github.workspace}}/build
+        run: cpack -G TGZ
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4 # 更新版本为 v4
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
         with:
-          name: build-artifact
-          path: ./build/install
+          files: |
+            build/*.tar.gz
+          draft: false
+          prerelease: false
+          token: ${{ secrets.GITHUB_TOKEN }}
