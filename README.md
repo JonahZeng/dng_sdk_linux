@@ -1,12 +1,12 @@
 # build dng sdk 1.7.1 on ubuntu
-Have been test on ubuntu 22.04(AMD64), g++9.4.0 with cmake 3.31.8;
+Have been test on ubuntu 20.04(AMD64), g++9.4.0 with cmake 3.31.8;
 here are the cmake configure args:
 ```json
 {
     "cmake.buildDirectory": "${workspaceFolder}/build",
     "cmake.generator": "Unix Makefiles",
     "cmake.configureArgs": [
-        // xml sdk
+        // xmp sdk
         "-DCMAKE_CL_64=ON",
         "-DXMP_CMAKEFOLDER_NAME=cmake_build",
         "-DXMP_BUILD_STATIC=ON",
