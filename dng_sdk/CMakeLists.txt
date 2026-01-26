@@ -1,15 +1,11 @@
 cmake_minimum_required(VERSION 3.16)
 project(dng_sdk LANGUAGES C CXX)
 
-# Paths
 set(DNG_ROOT ${CMAKE_SOURCE_DIR})
 set(DNG_SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/source)
 set(LIBJPEG_DIR ${CMAKE_SOURCE_DIR}/libjpeg)
 
-# Collect sources
 file(GLOB_RECURSE DNG_SOURCES CONFIGURE_DEPENDS ${DNG_SRC_DIR}/*.cpp ${DNG_SRC_DIR}/*.c)
-# file(GLOB LIBJPEG_SOURCES CONFIGURE_DEPENDS ${LIBJPEG_DIR}/*.c)
-# remove(LIBJPEG_SOURCES ${LIBJPEG_DIR}/jmemname.c ${LIBJPEG_DIR}/jmemdos.c ${LIBJPEG_DIR}/jmemmac.c ${LIBJPEG_DIR}/jmemansi.c ${LIBJPEG_DIR}/cdjpeg.c ${LIBJPEG_DIR}/djpeg.c)  # Exclude turbojpeg.c
 set(LIBJPEG_SOURCES 
     ${LIBJPEG_DIR}/jaricom.c
     ${LIBJPEG_DIR}/jutils.c
@@ -64,7 +60,6 @@ set(DNG_VALIDATE_SOURCES ${DNG_SOURCES} ${LIBJPEG_SOURCES})
 
 add_executable(dng_validate ${DNG_VALIDATE_SOURCES})
 
-# Include directories (based on original VS props)
 target_include_directories(dng_validate PRIVATE
 	${DNG_SRC_DIR}
 	# ${CMAKE_SOURCE_DIR}/libjxl/libjxl/lib/include
@@ -81,22 +76,35 @@ set_target_properties(dng_validate PROPERTIES CXX_EXTENSIONS OFF)
 # Preprocessor definitions from VS property sheets
 target_compile_definitions(dng_validate PRIVATE
 	_CONSOLE
-	_CRT_SECURE_NO_DEPRECATE
-    qLinux=1
-	qWinOS=0
-	qMacOS=0
-	qVisualC=0
 	BIB_MULTI_THREAD=1
 	qDNGValidate=1
 	qDNGUseLibJPEG=1
 	qDNGValidateTarget=1
 )
-
-if(CMAKE_BUILD_TYPE MATCHES Debug)
-	target_compile_definitions(dng_validate PRIVATE qDNGDebug=1 _DEBUG)
-else()
-	target_compile_definitions(dng_validate PRIVATE qDNGDebug=0 NDEBUG)
-endif()
+if(MSVC)
+    target_compile_definitions(dng_validate PRIVATE 
+    "$<$<CONFIG:Debug>:qDNGDebug=1;_DEBUG;>$<$<CONFIG:Release>:qDNGDebug=0;NDEBUG;>"
+    "qWinOS=1"
+    "qLinux=0"
+    "qMacOS=0"
+    "qVisualC=1"
+    "qAndroid=0"
+    "qiPhone=0"
+    "qWeb=0"
+    "_CRT_SECURE_NO_DEPRECATE")
+elseif(UNIX AND NOT APPLE)
+    if(CMAKE_BUILD_TYPE MATCHES Debug)
+	    target_compile_definitions(dng_validate PRIVATE qDNGDebug=1 _DEBUG qLinux=1 qWinOS=0 qMacOS=0 qVisualC=0 qAndroid=0 qiPhone=0 qWeb=0)
+    else()
+	    target_compile_definitions(dng_validate PRIVATE qDNGDebug=0 NDEBUG qLinux=1 qWinOS=0 qMacOS=0 qVisualC=0 qAndroid=0 qiPhone=0 qWeb=0)
+    endif()
+elseif(APPLE)
+    if(CMAKE_BUILD_TYPE MATCHES Debug)
+        target_compile_definitions(dng_validate PRIVATE qDNGDebug=1 _DEBUG qMacOS=1 qWinOS=0 qLinux=0 qVisualC=0 qAndroid=0 qiPhone=0 qWeb=0)
+    else()
+        target_compile_definitions(dng_validate PRIVATE qDNGDebug=0 NDEBUG qMacOS=1 qWinOS=0 qLinux=0 qVisualC=0 qAndroid=0 qiPhone=0 qWeb=0)
+    endif()
+endif(MSVC)
 
 if(MSVC)
     target_compile_definitions(dng_validate PRIVATE WIN32)
@@ -114,6 +122,7 @@ endif()
 
 set(XMPROOT_DIR ${CMAKE_SOURCE_DIR}/xmp/toolkit)
 target_include_directories(dng_validate PRIVATE ${XMPROOT_DIR}/public/include)
+target_include_directories(dng_validate PRIVATE ${XMPROOT_DIR}/third-party/zlib)
 target_include_directories(dng_validate PRIVATE ${XMPROOT_DIR}/third-party/expat/public/lib)
 target_link_libraries(dng_validate PRIVATE XMPCoreStatic XMPFilesStatic)
 target_link_libraries(dng_validate PRIVATE jxl jxl_export jxl_threads)
