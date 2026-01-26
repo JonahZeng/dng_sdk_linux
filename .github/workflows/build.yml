@@ -1,0 +1,67 @@
+name: Build on Ubuntu x86_64
+
+on:
+  release:
+    types:
+      - created
+  push:
+    tags:
+      - '*'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up CMake
+        uses: lukka/get-cmake@v3
+
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y build-essential
+
+      - name: Configure CMake
+        run: cmake -S . -B build -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_CL_64=ON \
+          -DXMP_CMAKEFOLDER_NAME=cmake_build \
+          -DXMP_BUILD_STATIC=ON \
+          -DCMAKE_LIBCPP=OFF \
+          -Wno-dev \
+          -DBUILD_TESTING=OFF \
+          -DBUILD_SHARED_LIBS=OFF \
+          -DJPEGXL_ENABLE_FUZZERS=OFF \
+          -DJPEGXL_ENABLE_EXAMPLES=OFF \
+          -DJPEGXL_ENABLE_SJPEG=OFF \
+          -DJPEGXL_ENABLE_OPENEXR=OFF \
+          -DJPEGXL_BUNDLE_LIBPNG=OFF \
+          -DJPEGXL_ENABLE_DOXYGEN=OFF \
+          -DJPEGXL_ENABLE_JPEGLI=OFF \
+          -DJPEGXL_ENABLE_JPEGLI_LIBJPEG=OFF \
+          -DJPEGXL_INSTALL_JPEGLI_LIBJPEG=OFF \
+          -DJPEGXL_ENABLE_JNI=OFF \
+          -DJPEGXL_ENABLE_DOXYGEN=OFF \
+          -DJPEGXL_ENABLE_MANPAGES=OFF \
+          -DJPEGXL_ENABLE_BENCHMARKS=OFF \
+          -DJPEGXL_ENABLE_SKCMS=ON \
+          -DJPEGXL_ENABLE_VIEWERS=OFF \
+          -DJPEGXL_ENABLE_TCMALLOC=OFF \
+          -DJPEGXL_ENABLE_COVERAGE=OFF \
+          -DJPEGXL_FORCE_SYSTEM_BROTLI=OFF \
+          -DJPEGXL_FORCE_SYSTEM_HWY=OFF \
+          -DJPEGXL_FORCE_SYSTEM_LCMS2=OFF \
+          -DJPEGXL_ENABLE_BENCHMARK=OFF \
+          -DJPEGXL_ENABLE_TOOLS=OFF
+
+      - name: Build project
+        run: cmake --build build --config Release
+
+      - name: Install project
+        run: cmake --install build --prefix ./build/install --config Release
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: build-artifact
+          path: ./build/install

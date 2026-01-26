@@ -1,8 +1,6 @@
 *.a
 *.so
-build/
+/build/
 .DS_Store
-xmp/toolkit/XMPCore/build/cmake_build/
-xmp/toolkit/XMPCore/build/cmake_build/*.*
-xmp/toolkit/XMPFiles/build/cmake_build/
-xmp/toolkit/XMPFiles/build/cmake_build/*.*
+/xmp/toolkit/XMPCore/build/cmake_build/
+/xmp/toolkit/XMPFiles/build/cmake_build/
