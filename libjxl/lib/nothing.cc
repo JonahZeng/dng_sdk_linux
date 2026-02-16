@@ -5,3 +5,4 @@
  */
 
 // Nothing at all. Just a compilation unit.
+int jxl_nothing = 4;

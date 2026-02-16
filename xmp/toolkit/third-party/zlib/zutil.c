@@ -6,6 +6,9 @@
 /* @(#) $Id$ */
 
 #include "zutil.h"
+#ifdef fdopen
+#undef fdopen
+#endif
 #ifndef Z_SOLO
 #  include "gzguts.h"
 #endif

@@ -124,6 +124,15 @@ set(XMPROOT_DIR ${CMAKE_SOURCE_DIR}/xmp/toolkit)
 target_include_directories(dng_validate PRIVATE ${XMPROOT_DIR}/public/include)
 target_include_directories(dng_validate PRIVATE ${XMPROOT_DIR}/third-party/zlib)
 target_include_directories(dng_validate PRIVATE ${XMPROOT_DIR}/third-party/expat/public/lib)
+if(APPLE)
+target_link_libraries(dng_validate
+    PRIVATE
+        "-framework CoreFoundation"
+        "-framework CoreServices"
+        "-framework Carbon"
+)
+endif()
+
 target_link_libraries(dng_validate PRIVATE XMPCoreStatic XMPFilesStatic)
 target_link_libraries(dng_validate PRIVATE jxl jxl_export jxl_threads)
 

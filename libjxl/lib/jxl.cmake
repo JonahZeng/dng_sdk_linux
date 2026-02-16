@@ -62,7 +62,7 @@ include(GenerateExportHeader)
 
 # CMake does not allow generate_export_header for INTERFACE library, so we
 # add this stub library just for file generation.
-add_library(jxl_export OBJECT ${JPEGXL_INTERNAL_PUBLIC_HEADERS} nothing.cc)
+add_library(jxl_export OBJECT ${JPEGXL_INTERNAL_PUBLIC_HEADERS} "${CMAKE_CURRENT_SOURCE_DIR}/nothing.cc")
 set_target_properties(jxl_export PROPERTIES
   CXX_VISIBILITY_PRESET hidden
   VISIBILITY_INLINES_HIDDEN 1
@@ -202,8 +202,9 @@ if(JPEGXL_ENABLE_TCMALLOC)
   target_link_libraries(jxl-internal PUBLIC PkgConfig::TCMallocMinimal)
 endif()  # JPEGXL_ENABLE_TCMALLOC
 
+message(STATUS ${JPEGXL_INTERNAL_OBJECTS})
 # Public library.
-add_library(jxl ${JPEGXL_INTERNAL_OBJECTS})
+add_library(jxl ${JPEGXL_INTERNAL_OBJECTS} "${CMAKE_CURRENT_SOURCE_DIR}/nothing.cc")
 strip_internal(JPEGXL_INTERNAL_SHARED_LIBS JPEGXL_INTERNAL_LIBS)
 target_link_libraries(jxl PUBLIC ${JPEGXL_COVERAGE_FLAGS} jxl_base)
 target_link_libraries(jxl PUBLIC jxl_cms)

@@ -1,6 +1,7 @@
 {
     "cmake.buildDirectory": "${workspaceFolder}/build",
     // "cmake.generator": "Unix Makefiles",
+    "cmake.generator": "Xcode",
     "cmake.configureArgs": [
         // xml sdk
         "-DCMAKE_CL_64=ON",
